@@ -1,111 +1,213 @@
-import React from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   Box,
+  Container,
+  Grid,
   Typography,
-  Card,
-  CardContent,
-  CardActions,
+  TextField,
+  InputAdornment,
+  Chip,
+  Stack,
+  FormControl,
+  Select,
+  MenuItem,
   Button,
-  Grid
+  Paper,
 } from '@mui/material';
-import { Link } from 'react-router-dom'
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import { useSearchParams } from 'react-router-dom';
+import { sampleArticles, CATEGORIES } from '../data/articles';
+import ArticleCard from '../components/ArticleCard';
 
-export const sampleArticles = [
-    {
-        title: 'Phone as Gamepad',
-        description:
-            'How to use Android Phone as Gamepad for Android TV, Phone & VR',
-        link: '#',
-        content: `
-            <h3>Bluetooth Gamepad</h3>
-            <p> DownLoad Bluetooth Gamepad <a href="https://drive.google.com/file/d/1HebNnuW1NIzRx7Q3eNTkeyhvOFaS4m9l/view?usp=drive_link">click here</a></p>
-            <p>Bored to read Articles, check out the video! <a href="https://youtu.be/4RQ7HeC_Ayw">click here</a></p>
-            
-            <h3>How this Works?</h3>
-            <p>Gamepad for VR/TV is a Bluetooth-based application which turns your Android Phone into a Gamepad.</p>
-      
-            <h3>Installation Process for other than Android TV</h3>
-            <p>You can use this application for VR and also for phones just by following the same process as mentioned above.</p>
-      
-            <h3>Supported Apps</h3>
-            <p>We tried to use this application on various apps and found the best results. This application works well with apps requiring only four buttons.</p>
-      
-            <h3>BT Controller</h3>
-            <p> DownLoad BT Controller <a href="https://drive.google.com/file/d/1O8eqLPepUH86jDNc4IR-uUceoGqW--WE/view?usp=sharing">click here</a></p>
-            <p>Still facing Problem? Check out the <a href="https://youtu.be/4RQ7HeC_Ayw">video tutorial</a>!</p>
-          `,
-        image: 'https://i9.ytimg.com/vi/4RQ7HeC_Ayw/sddefault.jpg?v=5f90924a&sqp=CLT53sAG&rs=AOn4CLCH8ON8_3863jmAidHTBVdzmcUmVg', // Add the relevant image URL for this article
-    },
-      
-    {
-      title: 'OnePlus Nord Review after 2 Years',
-      description:
-        ' I have given Oxygen OS 12 F.14 update review along with 2 years...',
-      link: '#',
-      image: 'https://i9.ytimg.com/vi_webp/pJZrdxtaWPY/maxresdefault.webp?v=62fa9ded&sqp=CJCF38AG&rs=AOn4CLDGY8vzLy7IFvpURUetF7Gto9Hwww',
-    },
-    {
-      title: 'Best Budget Laptops for Students in 2025',
-      description:
-        'A curated list of top affordable laptops perfect for students and light usage.',
-      link: '#',
-      image: '/images/laptop.png',
-    },
-    {
-      title: 'How to Install Custom ROMs on Android Devices',
-      description:
-        'A complete beginner-friendly guide to flashing custom ROMs safely.',
-      link: '#',
-      image: 'https://source.unsplash.com/featured/?android,customrom,root',
-    },
-    {
-      title: '10 VS Code Extensions That Will Boost Your Coding Productivity',
-      description:
-        'Explore some must-have VS Code extensions that help streamline development workflow.',
-      link: '#',
-      image: 'https://source.unsplash.com/featured/?code,developer,vscode',
-    },
-    {
-      title: 'What’s New in React 19 – A Quick Overview',
-      description:
-        'React 19 introduces powerful updates. Here’s a quick overview of the key new features.',
-      link: '#',
-      image: 'https://source.unsplash.com/featured/?reactjs,frontend,webdev',
-    },
-  ];
-  
+export { sampleArticles };
+
+const parseReadMinutes = (readTime) => {
+  const match = String(readTime).match(/\d+/);
+  return match ? Number(match[0]) : 5;
+};
 
 export default function Articles() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCategory = searchParams.get('category');
+
+  const [category, setCategory] = useState(
+    CATEGORIES.includes(initialCategory) ? initialCategory : 'All'
+  );
+  const [query, setQuery] = useState('');
+  const [sortBy, setSortBy] = useState('newest');
+
+  useEffect(() => {
+    const paramCat = searchParams.get('category');
+    if (paramCat && CATEGORIES.includes(paramCat)) {
+      setCategory(paramCat);
+    } else if (!paramCat) {
+      setCategory('All');
+    }
+  }, [searchParams]);
+
+  const handleCategoryChange = (nextCategory) => {
+    setCategory(nextCategory);
+    if (nextCategory === 'All') {
+      searchParams.delete('category');
+      setSearchParams(searchParams, { replace: true });
+    } else {
+      setSearchParams({ category: nextCategory }, { replace: true });
+    }
+  };
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = sampleArticles.filter((article) => {
+      const matchesCategory = category === 'All' || article.category === category;
+      const matchesQuery =
+        !q ||
+        article.title.toLowerCase().includes(q) ||
+        article.description.toLowerCase().includes(q) ||
+        article.tags.some((t) => t.toLowerCase().includes(q)) ||
+        article.author.toLowerCase().includes(q);
+      return matchesCategory && matchesQuery;
+    });
+
+    if (sortBy === 'shortest') {
+      return [...list].sort(
+        (a, b) => parseReadMinutes(a.readTime) - parseReadMinutes(b.readTime)
+      );
+    }
+    if (sortBy === 'alpha') {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    return list;
+  }, [category, query, sortBy]);
+
   return (
-    <Box sx={{ px: { xs: 2, sm: 5 }, py: 4 }}>
-      <Typography variant="h3" gutterBottom>
-        Articles
-      </Typography>
-      <Typography variant="body1" paragraph>
-        Explore our latest tech tips, tricks, tutorials, and news articles.
+    <Container maxWidth="lg" sx={{ py: { xs: 5, md: 8 } }}>
+      <Box sx={{ maxWidth: 680, mb: { xs: 4, md: 5 } }}>
+        <Typography variant="overline" color="primary.main" sx={{ display: 'block', mb: 1.25 }}>
+          Archive
+        </Typography>
+        <Typography
+          variant="h2"
+          component="h1"
+          sx={{ fontSize: { xs: '2.2rem', md: '3rem' }, mb: 1.5 }}
+        >
+          All Articles
+        </Typography>
+        <Typography variant="body1" color="text.secondary">
+          Explore our complete library of tech tutorials, long-term hardware reviews, buying guides,
+          and developer write-ups.
+        </Typography>
+      </Box>
+
+      {/* Controls Bar */}
+      <Paper
+        variant="outlined"
+        sx={{
+          p: { xs: 2, sm: 2.5 },
+          mb: 4,
+          borderRadius: 3,
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
+        }}
+      >
+        <Grid container spacing={2} alignItems="center">
+          <Grid size={{ xs: 12, md: 5 }}>
+            <TextField
+              id="articles-filter-search"
+              fullWidth
+              size="small"
+              placeholder="Filter by keyword, tag, or author..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchRoundedIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
+                  </InputAdornment>
+                ),
+              }}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12, sm: 8, md: 5 }}>
+            <Stack direction="row" flexWrap="wrap" gap={0.85}>
+              {CATEGORIES.map((item) => {
+                const active = category === item;
+                return (
+                  <Chip
+                    key={item}
+                    label={item}
+                    clickable
+                    onClick={() => handleCategoryChange(item)}
+                    color={active ? 'primary' : 'default'}
+                    variant={active ? 'filled' : 'outlined'}
+                    sx={{ borderColor: active ? 'primary.main' : 'divider' }}
+                  />
+                );
+              })}
+            </Stack>
+          </Grid>
+
+          <Grid size={{ xs: 12, sm: 4, md: 2 }}>
+            <FormControl fullWidth size="small">
+              <Select
+                id="articles-sort-select"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Sort articles"
+              >
+                <MenuItem value="newest">Newest</MenuItem>
+                <MenuItem value="shortest">Quick Reads</MenuItem>
+                <MenuItem value="alpha">A – Z</MenuItem>
+              </Select>
+            </FormControl>
+          </Grid>
+        </Grid>
+      </Paper>
+
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{ display: 'block', mb: 2.5, fontFamily: '"JetBrains Mono", monospace' }}
+      >
+        Showing {filtered.length} {filtered.length === 1 ? 'article' : 'articles'}
       </Typography>
 
-      <Grid container spacing={3} sx={{ mt: 2 }} direction="column" >
-        {sampleArticles.map((article, idx) => (
-          <Grid item xs={12} sm={6} md={4} key={idx}>
-            <Card sx={{ backgroundColor: '#1e1e1e', color: '#fff', height: '100%' }}>
-              <CardContent>
-                <Typography variant="h5" gutterBottom>
-                  {article.title}
-                </Typography>
-                <Typography variant="body2">{article.description}</Typography>
-              </CardContent>
-              <CardActions>
-              <Link to={`/article/${encodeURIComponent(article.title.toLowerCase().replace(/\s+/g, '-'))}`} style={{ textDecoration: 'none' }}>
-                  <Button size="small" variant="outlined" color="primary">
-                    Read More
-                  </Button>
-                </Link>
-              </CardActions>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
-    </Box>
+      {filtered.length === 0 ? (
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 6,
+            borderRadius: 4,
+            textAlign: 'center',
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
+          }}
+        >
+          <Typography variant="h6" sx={{ mb: 1 }}>
+            No matching articles found
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
+            Try adjusting your search keywords or clearing the category filter.
+          </Typography>
+          <Button
+            variant="outlined"
+            onClick={() => {
+              setQuery('');
+              handleCategoryChange('All');
+            }}
+          >
+            Reset Filters
+          </Button>
+        </Paper>
+      ) : (
+        <Grid container spacing={3}>
+          {filtered.map((article) => (
+            <Grid key={article.slug} size={{ xs: 12, sm: 6, md: 4 }}>
+              <ArticleCard article={article} />
+            </Grid>
+          ))}
+        </Grid>
+      )}
+    </Container>
   );
 }
