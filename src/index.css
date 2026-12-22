@@ -1,13 +1,74 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* Minimal global refinements for react-slick and editorial typography */
+.slick-dots {
+  bottom: -28px !important;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+.slick-dots li button::before {
+  font-size: 9px !important;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.slick-dots li.slick-active button::before {
+  transform: scale(1.2);
+}
+
+.aio-prose {
+  font-size: 1.06rem;
+  line-height: 1.8;
+}
+
+.aio-prose p {
+  margin-top: 0;
+  margin-bottom: 1.35rem;
+}
+
+.aio-prose h2 {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-top: 2.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.aio-prose h3 {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-top: 1.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.aio-prose ul,
+.aio-prose ol {
+  padding-left: 1.4rem;
+  margin-top: 0;
+  margin-bottom: 1.4rem;
+}
+
+.aio-prose li {
+  margin-bottom: 0.55rem;
+}
+
+.aio-prose blockquote {
+  margin: 1.8rem 0;
+  padding: 1rem 1.35rem;
+  border-left: 3px solid #FF6B3D;
+  border-radius: 0 10px 10px 0;
+  font-style: normal;
+}
+
+.aio-prose code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.88em;
+  padding: 0.14rem 0.42rem;
+  border-radius: 6px;
+}
+
+.aio-prose a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
 }
